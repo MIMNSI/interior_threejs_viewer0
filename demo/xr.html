@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/x-icon" href="/webxr/favicon.ico">
+  <link rel="shortcut icon" href="/webxr/favicon.ico" />
+  <meta name="google" content="notranslate">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <meta name="apple-mobile-web-app-title" content="Gaussian Splatting in AR/VR">
+
+  <link rel="manifest" href="/webxr/manifest.json">
+
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+
+  <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1, maximum-scale=1, minimal-ui">
+
+  <meta name="format-detection" content="telephone=no">
+  
+   <meta name="msapplication-TileColor" content="#fff">
+
+    <meta name="theme-color" content="#fff">
+
+    <link href="/webxr/webxr/splash-1536x2008.jpg"
+          media="(device-width: 768px) and (device-height: 1024px)
+                 and (-webkit-device-pixel-ratio: 2)
+                 and (orientation: portrait)"
+          rel="apple-touch-startup-image">
+
+    <link href="/webxr/webxr/splash-1496x2048.jpg"
+          media="(device-width: 768px) and (device-height: 1024px)
+                 and (-webkit-device-pixel-ratio: 2)
+                 and (orientation: landscape)"
+          rel="apple-touch-startup-image">
+
+    <link href="/webxr/splash-768x1004.jpg"
+          media="(device-width: 768px) and (device-height: 1024px)
+                 and (-webkit-device-pixel-ratio: 1)
+                 and (orientation: portrait)"
+          rel="apple-touch-startup-image">
+
+    <link href="/webxr/splash-748x1024.jpg"
+          media="(device-width: 768px) and (device-height: 1024px)
+                 and (-webkit-device-pixel-ratio: 1)
+                 and (orientation: landscape)"
+          rel="apple-touch-startup-image">
+
+  <meta http-equiv="x-ua-compatible" content="ie=edge">
+  <title>Gaussian Splatting in AR/VR</title>
+  <script async src="webxr/gs/js/es-module-shims.js"></script> 
+  <script type="text/javascript" src="webxr/gs/js/util.js"></script>
+  <script type="importmap">
+    {
+        "imports": {
+            "three": "./webxr/gs/lib/three.module.js",
+            "gaussian-splats-3d": "./webxr/gs/lib/gs.module.js"
+        }
+    }
+    
+  </script>
+  <style>
+
+    img{
+        max-height:70px;
+        max-width:70px;
+        height:auto;
+        width:auto;
+    }
+    
+    body {
+      background-color: #000000;
+      color: white;
+      -webkit-user-select: none; /* Safari */
+      -ms-user-select: none; /* IE 10 and IE 11 */
+      user-select: none; /* Standard syntax */
+    }   
+    
+    .xr {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        top: 0px;
+        left: 0px;
+    }
+    .back {
+        text-align: center;
+        padding: 4px;
+        color: white;
+        font-size: 120%;
+        width: 50px;
+        height: 20px;
+        top: 10px;
+        left: 10px;
+        position: absolute;
+        border-radius: 4px;
+        border: 1px solid #DADADA;
+    }
+    /* MODIFIED: Styles for the new button look */
+    .switch {
+        text-align: center;
+        padding: 8px 12px; /* Added padding */
+        width: auto; /* Changed from fixed width */
+        height: auto; /* Changed from fixed height */
+        top: 10px;
+        right: 10px;
+        position: absolute;  
+        border-radius: 4px; /* Added border-radius */
+        border: 1px solid #DADADA; /* Added border */
+        background-color: #333; /* Added background color */
+    }
+    .hand {
+        cursor: pointer;
+        -webkit-user-select: none; /* Safari */
+        -ms-user-select: none; /* IE 10 and IE 11 */
+        user-select: none; /* Standard syntax */
+    }
+    .icon {
+        margin-left: 8px;
+        margin-right: 8px;
+    }
+    ul {
+      list-style-type: none;     
+      margin: 4px; 
+      padding: 0; 
+    }   
+    
+    .header {
+        margin-left: 10px;
+        margin-bottom: 24px;
+    }
+    .header h2 {
+      font: bold 24px/1.5 Helvetica, Verdana, sans-serif;         
+      margin-bottom: 6px;
+    }
+    .header p {
+      font-style: italic;
+      font-family: arial,sans-serif;
+      font-size: 14px;
+      color: silver;
+    }
+    .header a {
+        color: white;
+        text-decoration: none;
+    }
+    
+    h3 {
+      font: bold 20px/1.5 Helvetica, Verdana, sans-serif;
+    }
+
+    li img {
+      float: left;
+      margin: 0 15px 0 0;
+      min-width: 70px;
+    }
+    li:not(:last-of-type) {
+      border-bottom: 1px solid white;
+    }
+    li p {
+        font-family: arial,sans-serif;
+        font-size: 14px;
+        color: silver;
+    }
+
+    li {
+      padding: 10px;      
+      overflow: auto;
+    }
+
+    li:hover {
+      background: #333;
+      cursor: pointer;
+    }
+    
+    .li-parent {
+      padding: 0rem;
+      display: flex;
+    }
+
+    .li-left {
+      min-width: 75px;
+      outline: none;
+      font-family: arial,sans-serif;
+      font-size: 14px;
+      color: white;
+    }
+
+    .li-right {
+      padding-left: .5rem;
+      display: inline-block;
+      font-family: arial,sans-serif;
+      font-size: 14px;
+      color: silver;
+    }
+    
+    .header-img {
+      height:16px;
+      margin-right:6px;
+    }
+    
+    .header-info {
+      vertical-align: top;
+    }
+
+    #dom-overlay-root {
+        pointer-events: none;
+    }
+    #dom-overlay-root > * {
+        pointer-events: auto;
+    }
+    .dialog-overlay {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        justify-content: center;
+        align-items: center;
+        z-index: 100;
+    }
+    .dialog-box {
+        background-color: #222;
+        padding: 25px;
+        border: 1px solid #DADADA;
+        border-radius: 8px;
+        text-align: center;
+        max-width: 80%;
+    }
+    .dialog-box p {
+        margin-top: 0;
+        font-family: arial, sans-serif;
+    }
+    .dialog-box button {
+        padding: 10px 20px;
+        border-radius: 4px;
+        border: 1px solid #DADADA;
+        background: #333;
+        color: white;
+        cursor: pointer;
+    }
+    
+  </style>
+  
+</head>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-3SV7FBYSCQ');
+</script>
+<body class="body">
+<script>
+const hideXr = () => {
+    const index = 'xr.html'
+    window.location.href = index
+}
+
+const topFunction = () => {
+  document.body.scrollTop = 0; // For Safari
+  document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+}
+
+const changeXr = () => {
+    const params = new URLSearchParams(location.search);
+    if (params.has('xr')) {
+        // Always switch to VR mode when this button is clicked
+        params.set('xr', 'vr');
+        location.search = params.toString();
+    }
+}
+
+const initXrIcon = () => {
+    // This function is no longer needed for the new button, but we'll leave it
+}
+
+
+</script>
+<div id="list"></div>
+<div id="xr" class="xr" style="display: none;"></div>
+<div id="back" class="back" style="display: none;"><div onclick="hideXr()" class="hand">Back</div></div>
+<div id="switch" class="switch hand" style="display: none;" onclick="changeXr()">View in Meta Headset</div>
+
+<div id="dom-overlay-root">
+    <div id="dialog-container" class="dialog-overlay">
+        <div class="dialog-box">
+            <p id="dialog-message">Your message goes here.</p>
+            <button id="dialog-close-btn">Close</button>
+        </div>
+    </div>
+</div>
+
+
+<script type="module">
+import * as GaussianSplats3D from 'gaussian-splats-3d';
+
+const listElement = document.getElementById('list')
+const xrElement = document.getElementById('xr')
+const back = document.getElementById('back')
+const switchXr = document.getElementById('switch')
+
+const dialogContainer = document.getElementById('dialog-container');
+const dialogMessage = document.getElementById('dialog-message');
+const dialogCloseBtn = document.getElementById('dialog-close-btn');
+
+dialogCloseBtn.addEventListener('click', () => {
+    dialogContainer.style.display = 'none';
+});
+
+const loadScene = (sceneId, xr) => {
+    const scene = data.find(f => f.id === sceneId)
+    if (!scene) {
+        return
+    }
+    listElement.style.display = 'none'  
+    xrElement.style.display = ''
+    //back.style.display = ''
+    switchXr.style.display = ''
+    const viewer = new GaussianSplats3D.Viewer({
+        rootElement: xrElement,
+        cameraUp: [-0.03, 0.07, -0.99],
+        initialCameraPosition: [4.5,-5.57,-5.34],
+        initialCameraLookAt: [-0.06, -0.17, -1.58],
+        sharedMemoryForWorkers: false,
+        gpuAcceleratedSort: false,
+        transformAr: scene.transformAr,
+        transformVr: scene.transformVr,
+        transform: scene.transform,
+        backgroundColor: scene.backgroundColor ?? 0x000000,
+        vrAutorotation: scene.vrAutorotation ?? true,
+        xr: xr,
+        scenes: data,
+
+        xrSessionInit: {
+            optionalFeatures: ['dom-overlay', 'hit-test', 'local-floor'],
+            domOverlay: {
+                root: document.getElementById('dom-overlay-root')
+            }
+        }
+    });
+    viewer.loadFile(scene.url)
+    .then(() => {
+        viewer.start();
+        topFunction();
+
+        dialogMessage.textContent = `Tap on "Start AR" and scan the floor till you see a circular marker. Point in the direction you want to place the product and then tap on the marker to place. Keep moving till the product is visible completely.`;
+        dialogContainer.style.display = 'flex';
+    });
+
+}
+const data = [{
+        id: '5115BG',
+        name: 'Italica 5115 Brown Gold',
+        nameCs: '',
+        description: '',
+        descriptionCs: '',
+        size: '12MB',
+        img: 'webxr/gs/assets/mutt.jpg',
+        url: 'webxr/gs/assets/data/5115_BrownGold/5115_BrownGold.splat',
+        transform: {
+            cameraLookAt: [ -0.00361, -0.20809, 0.02977 ],
+            scale: {
+                x: 5.0,
+                y: 5.0,
+                z: 5.0
+            },
+            position: {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0
+            },
+            rotate: {
+                x: 90,
+                y: 0.0,
+                z: 0.0
+            }
+        },
+        transformAr: {
+            scale: {
+                x: 1.5,
+                y: 1.5,
+                z: 1.5
+            },
+            position: {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0
+            },
+            rotate: {
+                x: 90,
+                y: 180.0,
+                z: 0.0
+            }
+        },
+        transformVr: {
+            scale: {
+                x: 1.5,
+                y: 1.5,
+                z: 1.5
+            },
+            position: {
+                x: 0.0,
+                y: 0.0,
+                z: 0.0
+            },
+            rotate: {
+                x: 90,
+                y: 180.0,
+                z: 0.0
+            }
+        }
+    }]
+
+const openScene = (scene, xr, vid = '') => {
+    const index = 'xr.html'
+    if (vid != '') {
+            window.location.href = vid
+    }
+    else if (!scene) {
+        window.location.href = index
+    }
+    else {
+        window.location.href = `${index}?scene=${scene}&xr=${xr}`
+    }
+}
+
+const loadData = () => {
+    let inner = ''
+    if (data && data.length > 0){
+        for (const scene of data) {
+            if (scene.hideFromMenu) {
+                continue
+            }                       
+            inner += `<li id="link-${scene.id}-${navigator.userAgent.includes('Quest') ? 'vr' : 'ar'}"><img src="${scene.img}"/><h3>${scene.name}</h3>
+            <div class="li-parent">
+              <div class="li-left">Size: ${scene.size}</div>
+              <div class="li-right">${scene.description}</div>
+            </div>
+            </li>`
+        }
+    }
+    const header = `<div class="header"><h2>Gaussian Splatting in AR/VR</h2>`
+    listElement.innerHTML = `${header}<div><ul>${inner}</ul></div>`
+    if (data && data.length > 0){
+        for (const scene of data) {
+            const elementAr = document.getElementById(`link-${scene.id}-ar`)
+            if (elementAr) {
+                elementAr.onclick = () => { scene.v ? openScene(scene.id,'ar',scene.v) : openScene(scene.id,'ar') }
+            }
+            const elementVr = document.getElementById(`link-${scene.id}-vr`)
+            if (elementVr) {
+                elementVr.onclick = () => { scene.v ? openScene(scene.id,'vr',scene.v) : openScene(scene.id,'vr') }
+            }
+        }
+    }
+}
+const params = new URLSearchParams(location.search);
+if (params.has('scene')) {
+    const scene = params.get('scene')
+    const xr = params.has('xr') ? params.get('xr') : ''
+    loadScene(scene, xr)
+} else {
+    loadData();
+}
+
+</script>
+</body>
+</html>
